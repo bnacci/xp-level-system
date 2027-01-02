@@ -1,72 +1,73 @@
 {
-  "name": "xp-level-system",
-  "version": "1.1.0",
-  "description": "A flexible, zero-dependency XP, leveling, ranks, achievements and prestige engine for TypeScript — build a complete game progression system in minutes",
-  "author": "Bnacci <eli.bnacci@gmail.com>",
-  "license": "MIT",
-  "homepage": "https://github.com/bnacci/xp-level-system#readme",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/bnacci/xp-level-system.git"
-  },
-  "bugs": {
-    "url": "https://github.com/bnacci/xp-level-system/issues"
-  },
-  "keywords": [
-    "xp",
-    "experience",
-    "level",
-    "leveling",
-    "leveling-system",
-    "gamification",
-    "rpg",
-    "game",
-    "game-engine",
-    "progression",
-    "achievements",
-    "badges",
-    "ranks",
-    "tiers",
-    "prestige",
-    "leaderboard",
-    "typescript"
-  ],
-  "main": "dist/index.js",
-  "module": "dist/esm/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/esm/index.js",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.esm.json",
-    "build:cjs": "tsc -p tsconfig.build.json",
-    "build:esm": "tsc -p tsconfig.esm.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "lint": "tsc --noEmit",
-    "prepublishOnly": "npm run clean && npm run lint && npm test && npm run build",
-    "release:patch": "npm version patch && npm publish",
-    "release:minor": "npm version minor && npm publish",
-    "release:major": "npm version major && npm publish",
-    "clean": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\", {recursive:true,force:true})\""
-  },
-  "devDependencies": {
-    "@vitest/coverage-v8": "^2.1.9",
-    "typescript": "^5.9.3",
-    "vitest": "^2.1.9"
-  },
-  "engines": {
-    "node": ">=16.0.0"
-  },
-  "sideEffects": false
+	"name": "xp-level-system",
+	"version": "1.1.0",
+	"description": "A flexible, zero-dependency XP, leveling, ranks, achievements and prestige engine for TypeScript — build a complete game progression system in minutes",
+	"author": "Bnacci <eli.bnacci@gmail.com>",
+	"license": "MIT",
+	"homepage": "https://github.com/bnacci/xp-level-system#readme",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/bnacci/xp-level-system.git"
+	},
+	"bugs": {
+		"url": "https://github.com/bnacci/xp-level-system/issues"
+	},
+	"keywords": [
+		"xp",
+		"experience",
+		"level",
+		"leveling",
+		"leveling-system",
+		"gamification",
+		"rpg",
+		"game",
+		"game-engine",
+		"progression",
+		"achievements",
+		"badges",
+		"ranks",
+		"tiers",
+		"prestige",
+		"leaderboard",
+		"typescript"
+	],
+	"main": "dist/index.js",
+	"module": "dist/esm/index.js",
+	"types": "dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/esm/index.js",
+			"require": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json && tsc -p tsconfig.esm.json",
+		"build:cjs": "tsc -p tsconfig.build.json",
+		"build:esm": "tsc -p tsconfig.esm.json",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"lint": "tsc --noEmit",
+		"prepublishOnly": "pnpm run clean && pnpm run lint && pnpm test && pnpm run build",
+		"release:patch": "pnpm version patch && pnpm publish",
+		"release:minor": "pnpm version minor && pnpm publish",
+		"release:major": "pnpm version major && pnpm publish",
+		"clean": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\", {recursive:true,force:true})\""
+	},
+	"devDependencies": {
+		"@vitest/coverage-v8": "^5.1.2",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	},
+	"engines": {
+		"node": ">=22.12.0"
+	},
+	"sideEffects": false,
+	"packageManager": "pnpm@12.31.0"
 }
