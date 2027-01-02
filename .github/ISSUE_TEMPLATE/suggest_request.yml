@@ -1,0 +1,54 @@
+name: Improvement suggestion
+description: Refine an existing behaviour, message or workflow.
+title: "[Suggestion] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/xp-level-system/issues) and read the [Code of Conduct](https://github.com/bnacci/xp-level-system/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Use fictional players. Remove private IDs, saved player records and credentials. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/xp-level-system/blob/main/CONTRIBUTING.md#report-a-bug).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - XP curves or levels
+        - Player state or prestige
+        - Events
+        - Achievements
+        - Ranks or leaderboard
+        - TypeScript types
+        - CommonJS or ESM imports
+        - Playground
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where would you make the change?
+      description: For example, previewing an XP award before changing player state.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current experience
+      description: What already works, and where do you run into friction?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Give a before-and-after example and describe who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Example or mockup
+      description: Share a short example or a redacted screenshot.

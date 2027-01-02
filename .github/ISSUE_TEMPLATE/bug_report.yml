@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a reproducible failure in xp-level-system.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/xp-level-system/issues) and read the [Code of Conduct](https://github.com/bnacci/xp-level-system/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Use fictional players. Remove private IDs, saved player records and credentials. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/xp-level-system/blob/main/CONTRIBUTING.md#report-a-bug).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - XP curves or levels
+        - Player state or prestige
+        - Events
+        - Achievements
+        - Ranks or leaderboard
+        - TypeScript types
+        - CommonJS or ESM imports
+        - Playground
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: xp-level-system version
+      description: Include the installed xp-level-system version or commit.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: Node.js or browser version, TypeScript version and module format if relevant
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the minimal configuration, inputs and sequence of calls. For import errors, include the import statement.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead? Include any exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: Last working version
+      description: If this used to work, mention the last version or commit that worked.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Supporting evidence
+      description: Optional redacted logs, screenshots or a public reproduction. Use fictional players. Remove private IDs, saved player records and credentials.

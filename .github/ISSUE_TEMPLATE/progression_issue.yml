@@ -1,0 +1,59 @@
+name: Progression or event mismatch
+description: Report incorrect XP, levels, event order or restored player state.
+title: "[Progression] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/xp-level-system/issues) and read the [Code of Conduct](https://github.com/bnacci/xp-level-system/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Use fictional players. Remove private IDs, saved player records and credentials. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/xp-level-system/blob/main/CONTRIBUTING.md#report-a-bug).
+  - type: input
+    id: version
+    attributes:
+      label: xp-level-system version
+      description: Include the installed xp-level-system version or commit.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: Node.js or browser version, TypeScript version and module format if relevant
+    validations:
+      required: true
+  - type: textarea
+    id: initial
+    attributes:
+      label: Configuration and starting state
+      description: Include the curve, base XP and starting XP. Add relevant prestige or achievement settings.
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: Sequence of calls
+      description: Show the smallest TypeScript example, including listeners or save and restore calls.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected state or events
+      description: List the expected level, remaining XP or event order.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed state or events
+      description: Give the actual values and the first step where they diverge.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Supporting evidence
+      description: Optional redacted logs, screenshots or a public reproduction. Use fictional players. Remove private IDs, saved player records and credentials.

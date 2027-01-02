@@ -1,0 +1,31 @@
+name: Documentation or translation
+description: Report unclear instructions, outdated examples or translation issues.
+title: "[Docs] "
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/xp-level-system/issues) and read the [Code of Conduct](https://github.com/bnacci/xp-level-system/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Use fictional players. Remove private IDs, saved player records and credentials. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/xp-level-system/blob/main/CONTRIBUTING.md#report-a-bug).
+  - type: input
+    id: location
+    attributes:
+      label: Page or source
+      description: Link the README, type, example or playground page. Include the language and package version.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Missing or confusing information
+      description: Describe what you tried to follow and where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested correction
+      description: Include proposed wording, a corrected example or a public reference if available.
