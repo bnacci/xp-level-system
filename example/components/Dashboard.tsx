@@ -26,7 +26,7 @@ import {
   XPSystem,
 } from "xp-level-system";
 import { Code, HighlightedCode } from "./Code";
-import Link from "next/link";
+import { SiteLink as Link, useLanguage } from "./Language";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { XPSlider } from "./XPSlider";
@@ -105,6 +105,7 @@ const recipes = [
   },
 ];
 export default function Dashboard() {
+  const { lang, t } = useLanguage();
   const [player, setPlayer] = useState(() => new Player(config));
   const [, render] = useState(0);
   const [reward, setReward] = useState<{
@@ -112,7 +113,8 @@ export default function Dashboard() {
     xp: number;
     levelUp: boolean;
   } | null>(null);
-  const [logs, setLogs] = useState<string[]>([]);
+  type LogEntry = { event: string; detail: string; value?: number };
+  const [logs, setLogs] = useState<LogEntry[]>([]);
   const [lastCode, setLastCode] = useState(
     'player.gainXP(100, { reason: "lesson:complete" });',
   );
@@ -141,9 +143,9 @@ export default function Dashboard() {
     player.xp,
   );
   function add(amount: number, reason: string) {
-    const notices: string[] = [];
+    const notices: LogEntry[] = [];
     const off = player.on("achievementUnlocked", (a) =>
-      notices.push(`achievementUnlocked → ${a.name}`),
+      notices.push({ event: "achievementUnlocked", detail: a.name ?? a.id }),
     );
     const result = player.gainXP(amount, {
       reason,
@@ -157,8 +159,10 @@ export default function Dashboard() {
     }));
     setLogs((previous) =>
       [
-        `xpGained → +${result.xpDelta} XP`,
-        ...(result.didLevelUp ? [`levelUp → level ${player.level}`] : []),
+        { event: "xpGained", detail: `+${result.xpDelta} XP` },
+        ...(result.didLevelUp
+          ? [{ event: "levelUp", detail: "Level", value: player.level }]
+          : []),
         ...notices,
         ...previous,
       ].slice(0, 7),
@@ -171,44 +175,45 @@ export default function Dashboard() {
   return (
     <>
       <a className="skip-link" href="#content">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <SiteHeader />
       <main id="content">
         <section className="hero wrap">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span className="status-dot" /> YOUR NEXT LEVEL STARTS HERE
+              <span className="status-dot" /> {t("YOUR NEXT LEVEL STARTS HERE")}
             </p>
             <h1>
-              Small actions.
+              {t("Small actions.")}
               <br />
-              Big{" "}
+              {t("Big")}
+              {lang === "ja" ? "" : " "}
               <span className="headline-accent">
-                progress
+                {t("progress")}
                 <svg viewBox="0 0 500 25" aria-hidden="true">
                   <path d="M3 18 Q230 -4 490 13" />
                 </svg>
               </span>
-              .
+              {lang === "ja" ? "。" : "."}
             </h1>
             <p className="hero-description">
-              Turn progress into a reason to keep going. XP, levels, ranks, and
-              achievements in one TypeScript package — from the very first point
-              to the next big milestone.
+              {t(
+                "Turn progress into a reason to keep going. XP, levels, ranks, and achievements in one TypeScript package — from the very first point to the next big milestone.",
+              )}
             </p>
             <div className="hero-actions">
               <a className="button primary" href="#playground">
-                Try it live <ArrowDown aria-hidden="true" />
+                {t("Try it live")} <ArrowDown aria-hidden="true" />
               </a>
               <a className="text-link" href="#recipes">
-                Start building <ArrowUpRight aria-hidden="true" />
+                {t("Start building")} <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
             <div className="package-facts">
               <span>
                 <Check aria-hidden="true" />
-                Zero dependencies
+                {t("Zero dependencies")}
               </span>
               <span>
                 <Check aria-hidden="true" />
@@ -216,47 +221,50 @@ export default function Dashboard() {
               </span>
               <span>
                 <Check aria-hidden="true" />
-                MIT license
+                {t("MIT license")}
               </span>
             </div>
           </div>
           <div
             className="hero-art"
-            aria-label={`Your explorer is at level ${info.level}`}
+            aria-label={t("Your explorer is at level {n}", info.level)}
           >
             <span className="art-grid" aria-hidden="true" />
             <div className="orbit orbit-one" />
             <div className="orbit orbit-two" />
             <span className="art-note">
-              <span className="status-dot" /> CONNECTED TO YOUR PLAYGROUND
+              <span className="status-dot" />{" "}
+              {t("CONNECTED TO YOUR PLAYGROUND")}
             </span>
             <div className="level-token">
-              <span>LEVEL</span>
+              <span>{t("LEVEL")}</span>
               <strong key={info.level}>
                 {String(info.level).padStart(2, "0")}
               </strong>
-              <span>✦ {player.rank?.name.toUpperCase()} ✦</span>
+              <span>
+                ✦ {t(player.rank?.name ?? "No rank").toLocaleUpperCase(lang)} ✦
+              </span>
             </div>
             <span className="floating-tag tag-one">
               <Trophy aria-hidden="true" />{" "}
-              {player.getUnlockedAchievements().length} / 3 achievements
+              {player.getUnlockedAchievements().length} {t("/ 3 achievements")}
             </span>
             <span className="floating-tag tag-two">
-              <Zap aria-hidden="true" />{" "}
-              {player.totalXP.toLocaleString("en-US")} total XP
+              <Zap aria-hidden="true" /> {player.totalXP.toLocaleString(lang)}{" "}
+              {t("total XP")}
             </span>
             <div className="art-caption">
-              <span>YOUR JOURNEY, IN REAL TIME</span>
+              <span>{t("YOUR JOURNEY, IN REAL TIME")}</span>
               <a href="#playground">
-                TAKE THE FIRST STEP <ArrowDown aria-hidden="true" />
+                {t("TAKE THE FIRST STEP")} <ArrowDown aria-hidden="true" />
               </a>
             </div>
           </div>
         </section>
         <div className="quick-install wrap">
           <span>
-            <Braces aria-hidden="true" /> One package. Your entire progression
-            loop.
+            <Braces aria-hidden="true" />{" "}
+            {t("One package. Your entire progression loop.")}
           </span>
           <a href="#recipes">
             <code>npm install xp-level-system</code>
@@ -265,30 +273,30 @@ export default function Dashboard() {
         </div>
         <div className="feature-strip">
           <div className="wrap">
-            <span>XP & levels</span>
+            <span>{t("XP & levels")}</span>
             <b>✳</b>
-            <span>Customizable curves</span>
+            <span>{t("Customizable curves")}</span>
             <b>✳</b>
-            <span>Achievements</span>
+            <span>{t("Achievements")}</span>
             <b>✳</b>
-            <span>Ranks & prestige</span>
+            <span>{t("Ranks & prestige")}</span>
             <b>✳</b>
-            <span>Typed events</span>
+            <span>{t("Typed events")}</span>
           </div>
         </div>
         <section id="playground" className="wrap section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">LEARN BY DOING</p>
-              <h2>One click. A new level.</h2>
+              <p className="eyebrow">{t("LEARN BY DOING")}</p>
+              <h2>{t("One click. A new level.")}</h2>
             </div>
             <p>
-              Complete actions and watch the package work.
+              {t("Complete actions and watch the package work.")}
               <br />
-              Demo data, just for this session.
+              {t("Demo data, just for this session.")}
             </p>
           </div>
-          <div className="journey" aria-label="Progression milestones">
+          <div className="journey" aria-label={t("Progression milestones")}>
             {[
               { level: 1, name: "Explorer", detail: "Your first step" },
               { level: 3, name: "Maker", detail: "400 total XP" },
@@ -306,8 +314,8 @@ export default function Dashboard() {
                   )}
                 </span>
                 <span>
-                  <strong>{milestone.name}</strong>
-                  <small>{milestone.detail}</small>
+                  <strong>{t(milestone.name)}</strong>
+                  <small>{t(milestone.detail)}</small>
                 </span>
                 <span className="journey-level">
                   LV {String(milestone.level).padStart(2, "0")}
@@ -318,9 +326,9 @@ export default function Dashboard() {
           <div className="playground-grid">
             <div className="mission-panel">
               <p className="mission-intro">
-                Pick a small win.
+                {t("Pick a small win.")}
                 <br />
-                <strong>Make the progress tangible.</strong>
+                <strong>{t("Make the progress tangible.")}</strong>
               </p>
               <div
                 className={`boost-control ${doubleXP ? "boost-active" : ""}`}
@@ -329,11 +337,11 @@ export default function Dashboard() {
                   <Zap aria-hidden="true" />
                 </span>
                 <label htmlFor="double-xp">
-                  <strong>Double XP</strong>
+                  <strong>{t("Double XP")}</strong>
                   <small>
                     {doubleXP
-                      ? "2× rewards. Same small actions."
-                      : "Try a reward multiplier."}
+                      ? t("2× rewards. Same small actions.")
+                      : t("Try a reward multiplier.")}
                   </small>
                 </label>
                 <input
@@ -347,12 +355,13 @@ export default function Dashboard() {
               </div>
               {player.prestigeLevel > 0 && (
                 <p className="prestige-note">
-                  Rewards include your +{player.prestigeLevel * 10}% prestige
-                  bonus.
+                  {t("Rewards include your +")}
+                  {player.prestigeLevel * 10}
+                  {t("% prestige bonus.")}
                 </p>
               )}
               <div className="panel-label">
-                <span>CHOOSE YOUR NEXT ACTION</span>
+                <span>{t("CHOOSE YOUR NEXT ACTION")}</span>
                 <ArrowDownLeft aria-hidden="true" />
               </div>
               {missions.map((m) => (
@@ -365,20 +374,17 @@ export default function Dashboard() {
                     <m.icon aria-hidden="true" />
                   </span>
                   <span>
-                    <strong>{m.name}</strong>
-                    <small>{m.detail}</small>
+                    <strong>{t(m.name)}</strong>
+                    <small>{t(m.detail)}</small>
                   </span>
                   <b>
-                    +
-                    {Math.floor(m.xp * rewardMultiplier).toLocaleString(
-                      "en-US",
-                    )}{" "}
+                    +{Math.floor(m.xp * rewardMultiplier).toLocaleString(lang)}{" "}
                     <small>XP</small>
                   </b>
                 </button>
               ))}
               <div className="call-preview">
-                <span>THE CODE BEHIND THE CLICK</span>
+                <span>{t("THE CODE BEHIND THE CLICK")}</span>
                 <HighlightedCode code={lastCode} />
               </div>
             </div>
@@ -388,20 +394,21 @@ export default function Dashboard() {
                   <span key={reward.id} className="reward-message">
                     <Sparkles aria-hidden="true" /> +{reward.xp} XP{" "}
                     {reward.levelUp
-                      ? `· Level ${info.level} unlocked!`
-                      : "· Keep the momentum going"}
+                      ? "· " + t("Level {n} unlocked!", info.level)
+                      : t("· Keep the momentum going")}
                   </span>
                 ) : (
                   <span>
-                    <Sparkles aria-hidden="true" /> Your next achievement starts
-                    with one action.
+                    <Sparkles aria-hidden="true" />{" "}
+                    {t("Your next achievement starts with one action.")}
                   </span>
                 )}
               </div>
               <div className="player-top">
-                <span className="eyebrow">YOUR EXPLORER</span>
+                <span className="eyebrow">{t("YOUR EXPLORER")}</span>
                 <span className="rank-pill">
-                  <Crown aria-hidden="true" /> {player.rank?.name}
+                  <Crown aria-hidden="true" />{" "}
+                  {t(player.rank?.name ?? "No rank")}
                 </span>
               </div>
               <div className="level-display">
@@ -409,29 +416,35 @@ export default function Dashboard() {
                   <Sparkles aria-hidden="true" />
                 </span>
                 <div>
-                  <span>CURRENT LEVEL</span>
+                  <span>{t("CURRENT LEVEL")}</span>
                   <strong key={info.level}>
                     {String(info.level).padStart(2, "0")}
                     <small>/ 06</small>
                   </strong>
                 </div>
                 <span className="total-xp">
-                  {player.totalXP.toLocaleString("en-US")}
-                  <small>TOTAL XP</small>
+                  {player.totalXP.toLocaleString(lang)}
+                  <small>{t("TOTAL XP")}</small>
                 </span>
               </div>
               <div className="progress-label">
                 <span>
                   {info.isMaxLevel
-                    ? "You reached the top!"
-                    : `${Math.max(0, info.xpToNextLevel - info.currentXP).toLocaleString("en-US")} XP to the next level`}
+                    ? t("You reached the top!")
+                    : t(
+                        "{n} XP to the next level",
+                        Math.max(
+                          0,
+                          info.xpToNextLevel - info.currentXP,
+                        ).toLocaleString(lang),
+                      )}
                 </span>
                 <b>{info.progressPercent}%</b>
               </div>
               <div
                 className="progress-track"
                 role="progressbar"
-                aria-label="Level progress"
+                aria-label={t("Level progress")}
                 aria-valuenow={info.progressPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -459,8 +472,12 @@ export default function Dashboard() {
                           <Trophy aria-hidden="true" />
                         )}
                       </span>
-                      <small>{a.name}</small>
-                      <b>{unlocked ? "Unlocked" : `Level ${[2, 3, 6][i]}`}</b>
+                      <small>{t(a.name ?? a.id)}</small>
+                      <b>
+                        {unlocked
+                          ? t("Unlocked")
+                          : `${t("Level")} ${[2, 3, 6][i]}`}
+                      </b>
                     </div>
                   );
                 })}
@@ -474,45 +491,49 @@ export default function Dashboard() {
                   setReward(null);
                   render((v) => v + 1);
                   setLogs((p) =>
-                    ["prestige → XP reset; permanent bonus +10%", ...p].slice(
-                      0,
-                      7,
-                    ),
+                    [
+                      {
+                        event: "prestige",
+                        detail: "XP reset; permanent bonus +10%",
+                      },
+                      ...p,
+                    ].slice(0, 7),
                   );
                 }}
               >
-                <Crown aria-hidden="true" /> Start prestige{" "}
+                <Crown aria-hidden="true" /> {t("Start prestige")}{" "}
                 {player.prestigeLevel > 0 && `(${player.prestigeLevel})`}
               </button>
               <p className="helper">
-                At level 6, start again with +10% XP per prestige. Your
-                achievements stay with you.
+                {t(
+                  "At level 6, start again with +10% XP per prestige. Your achievements stay with you.",
+                )}
               </p>
             </div>
           </div>
           <div className="under-grid">
             <div className="event-panel">
               <div className="panel-label">
-                <span>LIVE EVENTS</span>
+                <span>{t("LIVE EVENTS")}</span>
                 <span className="status-dot" />
               </div>
               <div className="event-log" role="log" aria-live="polite">
                 {logs.length ? (
                   logs.map((log, i) => (
-                    <p key={`${log}-${i}`}>
-                      <span>›</span> {log}
+                    <p key={`${log.event}-${i}`}>
+                      <span>›</span> {log.event} → {t(log.detail)} {log.value}
                     </p>
                   ))
                 ) : (
                   <p className="muted">
-                    Waiting for your first action. Try a mission above.
+                    {t("Waiting for your first action. Try a mission above.")}
                   </p>
                 )}
               </div>
             </div>
             <div className="leader-panel">
               <div className="panel-label">
-                <span>LEADERBOARD · buildLeaderboard()</span>
+                <span>{t("LEADERBOARD · buildLeaderboard()")}</span>
                 <span>↓ XP</span>
               </div>
               {board.map((p) => (
@@ -521,22 +542,23 @@ export default function Dashboard() {
                   key={p.id}
                 >
                   <span>0{p.position}</span>
-                  <strong>{p.name}</strong>
+                  <strong>{t(p.name)}</strong>
                   <small>LV {p.level}</small>
-                  <b>{p.totalXP.toLocaleString("en-US")} XP</b>
+                  <b>{p.totalXP.toLocaleString(lang)} XP</b>
                 </div>
               ))}
               <p className="helper">
-                Ranked by XP. Tied players share a position.
+                {t("Ranked by XP. Tied players share a position.")}
               </p>
             </div>
           </div>
           <div className="save-panel">
             <div>
-              <strong>Your progression fits in a JSON snapshot.</strong>
+              <strong>{t("Your progression fits in a JSON snapshot.")}</strong>
               <p>
-                Save a snapshot in memory, keep playing, then restore it to
-                compare.
+                {t(
+                  "Save a snapshot in memory, keep playing, then restore it to compare.",
+                )}
               </p>
             </div>
             <button
@@ -546,12 +568,15 @@ export default function Dashboard() {
               onClick={() => {
                 setSaved(player.toJSON());
                 setLogs((p) =>
-                  ["toJSON → snapshot saved in memory", ...p].slice(0, 7),
+                  [
+                    { event: "toJSON", detail: "snapshot saved in memory" },
+                    ...p,
+                  ].slice(0, 7),
                 );
               }}
             >
               <Save aria-hidden="true" />
-              Save snapshot
+              {t("Save snapshot")}
             </button>
             <button
               type="button"
@@ -562,18 +587,21 @@ export default function Dashboard() {
                   setPlayer(Player.fromJSON(saved, config));
                   setReward(null);
                   setLogs((p) =>
-                    ["fromJSON → snapshot restored", ...p].slice(0, 7),
+                    [
+                      { event: "fromJSON", detail: "snapshot restored" },
+                      ...p,
+                    ].slice(0, 7),
                   );
                   saveRef.current?.focus();
                 }
               }}
             >
               <RotateCcw aria-hidden="true" />
-              Restore
+              {t("Restore")}
             </button>
             {saved && (
               <code>
-                {saved.totalXP} XP · prestige {saved.prestige}
+                {saved.totalXP} {t("XP · prestige")} {saved.prestige}
               </code>
             )}
           </div>
@@ -583,17 +611,19 @@ export default function Dashboard() {
           <div className="wrap section">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">FROM PLAYGROUND TO YOUR PROJECT</p>
+                <p className="eyebrow">
+                  {t("FROM PLAYGROUND TO YOUR PROJECT")}
+                </p>
                 <h2>
-                  Less setup.
+                  {t("Less setup.")}
                   <br />
-                  More possibilities.
+                  {t("More possibilities.")}
                 </h2>
               </div>
               <p>
-                Start with one install.
+                {t("Start with one install.")}
                 <br />
-                Then choose how much control you need.
+                {t("Then choose how much control you need.")}
               </p>
             </div>
             <div className="starting-points">
@@ -604,9 +634,9 @@ export default function Dashboard() {
               >
                 <Braces aria-hidden="true" />
                 <span>
-                  <small>I ALREADY HAVE MY OWN STATE</small>
-                  <strong>Give me the engine.</strong>
-                  <p>Pure calculations. Your database. Full control.</p>
+                  <small>{t("I ALREADY HAVE MY OWN STATE")}</small>
+                  <strong>{t("Give me the engine.")}</strong>
+                  <p>{t("Pure calculations. Your database. Full control.")}</p>
                 </span>
                 <ArrowUpRight aria-hidden="true" />
               </a>
@@ -617,9 +647,11 @@ export default function Dashboard() {
               >
                 <CircleUserRound aria-hidden="true" />
                 <span>
-                  <small>I WANT THE WHOLE EXPERIENCE</small>
-                  <strong>Build me a player.</strong>
-                  <p>State, achievements, ranks, and prestige together.</p>
+                  <small>{t("I WANT THE WHOLE EXPERIENCE")}</small>
+                  <strong>{t("Build me a player.")}</strong>
+                  <p>
+                    {t("State, achievements, ranks, and prestige together.")}
+                  </p>
                 </span>
                 <ArrowUpRight aria-hidden="true" />
               </a>
@@ -629,27 +661,27 @@ export default function Dashboard() {
               <div>
                 <div
                   className="recipe-options"
-                  aria-label="Integration examples"
+                  aria-label={t("Integration examples")}
                 >
                   {recipes.map((r, i) => (
                     <button
                       type="button"
-                      key={r.label}
+                      key={t(r.label)}
                       aria-pressed={recipe === i}
                       onClick={() => setRecipe(i)}
                     >
                       <span>0{i + 1}</span>
-                      {r.label}
+                      {t(r.label)}
                       <ArrowUpRight aria-hidden="true" />
                     </button>
                   ))}
                 </div>
-                <h3>{recipes[recipe].title}</h3>
-                <p>{recipes[recipe].description}</p>
+                <h3>{t(recipes[recipe].title)}</h3>
+                <p>{t(recipes[recipe].description)}</p>
                 <aside className="tip">
-                  ↳ In React, keep your Player instance in a ref or state and
-                  trigger a render after each mutation. The package itself does
-                  not depend on React.
+                  {t(
+                    "↳ In React, keep your Player instance in a ref or state and trigger a render after each mutation. The package itself does not depend on React.",
+                  )}
                 </aside>
               </div>
               <Code code={recipes[recipe].code} />
@@ -659,18 +691,21 @@ export default function Dashboard() {
         <section id="curves" className="wrap section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">SET THE PACE OF THE JOURNEY</p>
-              <h2>Every experience has its curve.</h2>
+              <p className="eyebrow">{t("SET THE PACE OF THE JOURNEY")}</p>
+              <h2>{t("Every experience has its curve.")}</h2>
             </div>
             <p>
-              Compare the total XP needed for each level.
+              {t("Compare the total XP needed for each level.")}
               <br />
-              This simulator is independent of the player above.
+              {t("This simulator is independent of the player above.")}
             </p>
           </div>
           <div className="curve-layout">
             <div>
-              <div className="curve-options" aria-label="Progression curve">
+              <div
+                className="curve-options"
+                aria-label={t("Progression curve")}
+              >
                 {(["linear", "quadratic", "exponential"] as const).map((c) => (
                   <button
                     type="button"
@@ -680,9 +715,9 @@ export default function Dashboard() {
                   >
                     {
                       {
-                        linear: "Linear",
-                        quadratic: "Quadratic",
-                        exponential: "Exponential",
+                        linear: t("Linear"),
+                        quadratic: t("Quadratic"),
+                        exponential: t("Exponential"),
                       }[c]
                     }
                   </button>
@@ -690,10 +725,16 @@ export default function Dashboard() {
               </div>
               <p>
                 {curve === "linear"
-                  ? "Steady steps: the same amount of XP for every new level."
+                  ? t(
+                      "Steady steps: the same amount of XP for every new level.",
+                    )
                   : curve === "quadratic"
-                    ? "A growing challenge: each level takes a little more dedication."
-                    : "Accelerating growth: with a multiplier of 2, each new level is further away."}
+                    ? t(
+                        "A growing challenge: each level takes a little more dedication.",
+                      )
+                    : t(
+                        "Accelerating growth: with a multiplier of 2, each new level is further away.",
+                      )}
               </p>
               <XPSlider value={base} onValueChange={setBase} />
               <code className="formula">
@@ -704,14 +745,18 @@ export default function Dashboard() {
                     : "baseXP × (2^(level − 1) − 1)"}
               </code>
               <p className="helper">
-                Need a different formula? Use curve: &quot;custom&quot; with
-                customFormula(level), returning the total XP for that level.
+                {t(
+                  'Need a different formula? Use curve: "custom" with customFormula(level), returning the total XP for that level.',
+                )}
               </p>
             </div>
-            <div className="chart" aria-label="Total XP required per level">
+            <div
+              className="chart"
+              aria-label={t("Total XP required per level")}
+            >
               {thresholds.map((xp, i) => (
                 <div className="chart-column" key={i}>
-                  <span>{xp.toLocaleString("en-US")}</span>
+                  <span>{xp.toLocaleString(lang)}</span>
                   <div
                     style={{
                       height: `${Math.max(3, (xp / thresholds[5]) * 170)}px`,
@@ -732,17 +777,17 @@ export default function Dashboard() {
             <XPLogo aria-hidden="true" />
           </span>
           <h2>
-            The next level
+            {t("The next level")}
             <br />
-            is yours to create.
+            {t("is yours to create.")}
           </h2>
           <p>
-            A learning path, a community, or an entire universe.
+            {t("A learning path, a community, or an entire universe.")}
             <br />
-            The package handles progression. You build the experience.
+            {t("The package handles progression. You build the experience.")}
           </p>
           <Link className="button primary" href="/docs">
-            Explore the docs <ArrowUpRight aria-hidden="true" />
+            {t("Explore the docs")} <ArrowUpRight aria-hidden="true" />
           </Link>
         </section>
       </main>

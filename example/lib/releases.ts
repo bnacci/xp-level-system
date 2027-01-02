@@ -1,4 +1,4 @@
-export const versions = ["1.1.0", "1.0.0"] as const;
+export const versions = ["1.1.1", "1.1.0", "1.0.0"] as const;
 export type DocsVersion = (typeof versions)[number];
 export const latestVersion: DocsVersion = versions[0];
 export function resolveVersion(value?: string): DocsVersion {
@@ -82,14 +82,7 @@ export const features = [
   },
 ] as const;
 
-// Patch releases can share an existing API reference.
-export const releaseVersions = ["1.1.1", ...versions] as const;
-export type ReleaseVersion = (typeof releaseVersions)[number];
-export function referenceVersion(version: ReleaseVersion): DocsVersion {
-  return version === "1.1.1" ? "1.1.0" : version;
-}
-
-export function hasFeature(version: ReleaseVersion, since: string) {
+export function hasFeature(version: DocsVersion, since: string) {
   const target = version.split(".").map(Number);
   const introduced = since.split(".").map(Number);
   for (let index = 0; index < 3; index++) {
@@ -99,13 +92,12 @@ export function hasFeature(version: ReleaseVersion, since: string) {
   return true;
 }
 
-export const patchNotes = [
+const patchNotes = [
   {
     lang: "en",
     latestLabel: "Latest release",
-    docsLabel: "Read v1.1.0 API docs",
+    docsLabel: "Read v1.1.1 API docs",
     sourceLabel: "View source",
-    name: "English",
     date: "Published on npm on January 2, 2027",
     title: "Security fixes and Node.js support",
     description:
@@ -136,9 +128,8 @@ export const patchNotes = [
   {
     lang: "pt-BR",
     latestLabel: "Versão mais recente",
-    docsLabel: "Ver a API da v1.1.0",
+    docsLabel: "Ver a API da v1.1.1",
     sourceLabel: "Ver alterações",
-    name: "Português (Brasil)",
     date: "Publicada no npm em 2 de janeiro de 2027",
     title: "Correções de segurança e suporte ao Node.js",
     description:
@@ -169,9 +160,8 @@ export const patchNotes = [
   {
     lang: "es",
     latestLabel: "Última versión",
-    docsLabel: "Ver la API de la v1.1.0",
+    docsLabel: "Ver la API de la v1.1.1",
     sourceLabel: "Ver cambios",
-    name: "Español",
     date: "Publicada en npm el 2 de enero de 2027",
     title: "Correcciones de seguridad y compatibilidad con Node.js",
     description:
@@ -202,9 +192,8 @@ export const patchNotes = [
   {
     lang: "ja",
     latestLabel: "最新バージョン",
-    docsLabel: "v1.1.0 の API リファレンス",
+    docsLabel: "v1.1.1 の API リファレンス",
     sourceLabel: "変更内容を確認",
-    name: "日本語",
     date: "2027年1月2日に npm で公開",
     title: "セキュリティ修正と Node.js のサポート範囲の変更",
     description:
@@ -261,10 +250,10 @@ export function getReleases(language?: string) {
     {
       version: "1.0.0",
       lang: "en",
-      date: "Initial version · repository snapshot",
+      date: "Initial release · June 4, 2026",
       title: "The core XP engine",
       description:
-        "The initial package includes XPSystem, configurable curves, level bounds, progress snapshots, TypeScript types, and CJS/ESM builds. This entry is reconstructed from the initial source revision; no publication date is inferred.",
+        "The initial package includes XPSystem, configurable curves, level bounds, progress snapshots, TypeScript types, and CJS/ESM builds.",
       changes: [],
       source: "https://github.com/bnacci/xp-level-system/tree/9e750b6",
     },

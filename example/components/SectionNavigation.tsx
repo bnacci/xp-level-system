@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SiteLink as Link, useLanguage } from "./Language";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -11,6 +11,7 @@ const sections = [
 ];
 
 export function SectionNavigation() {
+  const { t } = useLanguage();
   const [active, setActive] = useState("");
 
   useEffect(() => {
@@ -39,17 +40,17 @@ export function SectionNavigation() {
   }, []);
 
   return (
-    <nav aria-label="Main navigation">
+    <nav aria-label={t("Main navigation")}>
       {sections.map((section) => (
         <a
           key={section.id}
           href={`#${section.id}`}
           aria-current={active === section.id ? "location" : undefined}
         >
-          {section.label}
+          {t(section.label)}
         </a>
       ))}
-      <Link href="/docs">Docs</Link>
+      <Link href="/docs">{t("Docs")}</Link>
       <a href="https://github.com/bnacci/xp-level-system">
         GitHub <ArrowUpRight aria-hidden="true" />
       </a>

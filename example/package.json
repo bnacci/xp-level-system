@@ -1,6 +1,6 @@
 {
 	"name": "xp-level-system-example",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"private": true,
 	"description": "Live game-dashboard demo for the xp-level-system npm package — deployable to Vercel.",
 	"scripts": {
@@ -19,7 +19,7 @@
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"tailwind-merge": "^3.7.3",
-		"xp-level-system": "^1.1.0"
+		"xp-level-system": "^1.1.1"
 	},
 	"devDependencies": {
 		"@tailwindcss/postcss": "^4.3.5",

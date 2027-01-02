@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { pageLanguage, pageMetadata } from "@/lib/i18n/server";
+import { LanguageProvider, SiteLink as Link } from "@/components/Language";
 import {
   ArrowUpRight,
   Check,
@@ -13,20 +13,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { DocsSidebar } from "@/components/DocsSidebar";
 import { CompareVersions } from "@/components/CompareVersions";
 import { getDocs } from "@/lib/versioned-docs";
-import {
-  features,
-  hasFeature,
-  patchNotes,
-  getReleases,
-  referenceVersion,
-  releaseVersions,
-} from "@/lib/releases";
+import { features, hasFeature, getReleases, versions } from "@/lib/releases";
 
-export const metadata: Metadata = {
-  title: "Changelog & version comparison — xp-level-system",
-  description:
-    "Compare the documented xp-level-system versions, inspect feature availability, and read the release history.",
-};
+export const generateMetadata = pageMetadata("changes");
 
 export default async function ChangelogPage({
   searchParams,
@@ -34,9 +23,10 @@ export default async function ChangelogPage({
   searchParams: Promise<{ from?: string; to?: string; lang?: string }>;
 }) {
   const params = await searchParams;
-  const from = releaseVersions.find((v) => v === params.from) ?? "1.0.0";
-  const to = releaseVersions.find((v) => v === params.to) ?? releaseVersions[0];
-  const history = getReleases(params.lang);
+  const from = versions.find((v) => v === params.from) ?? "1.0.0";
+  const to = versions.find((v) => v === params.to) ?? versions[0];
+  const { lang, t } = await pageLanguage(params.lang);
+  const history = getReleases(lang);
   const added = features.filter(
     (feature) =>
       !hasFeature(from, feature.since) && hasFeature(to, feature.since),
@@ -49,62 +39,62 @@ export default async function ChangelogPage({
     (feature) =>
       hasFeature(from, feature.since) && hasFeature(to, feature.since),
   );
-  const topics = getDocs(referenceVersion(to)).map(({ id, title, group }) => ({
+  const topics = getDocs(to).map(({ id, title, group }) => ({
     id,
-    title,
+    title: t(title),
     group,
   }));
   return (
-    <>
+    <LanguageProvider lang={lang}>
       <a className="skip-link" href="#changes-content">
-        Skip to changelog
+        {t("Skip to changelog")}
       </a>
       <SiteHeader docs />
       <main className="wrap docs-shell">
-        <DocsSidebar topics={topics} version={referenceVersion(to)} changes />
+        <DocsSidebar topics={topics} version={to} changes />
         <article id="changes-content" className="docs-article">
           <div className="docs-intro">
             <span className="docs-breadcrumb">
               xp-level-system <span>/</span>
-              <Link href="/docs">Documentation</Link>
-              <span>/</span> Releases
+              <Link href="/docs">{t("Documentation")}</Link>
+              <span>/</span> {t("Releases")}
             </span>
             <h1>
-              Know what
+              {t("Know what")}
               <br />
-              <span>comes next.</span>
+              <span>{t("comes next.")}</span>
             </h1>
             <p>
-              Compare features before you upgrade. Release notes come from the
-              repository changelog and source history, with links to the
-              original revisions.
+              {t(
+                "Compare features before you upgrade. Release notes come from the repository changelog and source history, with links to the original revisions.",
+              )}
             </p>
           </div>
           <section id="comparison" className="doc-section">
             <p className="eyebrow">
-              <GitCompareArrows aria-hidden="true" /> VERSION COMPARISON
+              <GitCompareArrows aria-hidden="true" /> {t("VERSION COMPARISON")}
             </p>
-            <h2>From one version to the next.</h2>
-            <CompareVersions from={from} to={to} lang={history[0].lang} />
-            <div className="change-stats" aria-label="Comparison summary">
+            <h2>{t("From one version to the next.")}</h2>
+            <CompareVersions from={from} to={to} />
+            <div className="change-stats" aria-label={t("Comparison summary")}>
               <span>
                 <Plus aria-hidden="true" />
-                <strong>{added.length}</strong> added
+                <strong>{added.length}</strong> {t("added")}
               </span>
               <span>
                 <Minus aria-hidden="true" />
-                <strong>{removed.length}</strong> removed
+                <strong>{removed.length}</strong> {t("removed")}
               </span>
               <span>
                 <Check aria-hidden="true" />
-                <strong>{unchanged.length}</strong> retained
+                <strong>{unchanged.length}</strong> {t("retained")}
               </span>
             </div>
             {from === to ? (
               <div className="comparison-empty" role="status">
                 <Check aria-hidden="true" />
-                <strong>No changes between identical versions.</strong>
-                <p>Select a different source or target to compare.</p>
+                <strong>{t("No changes between identical versions.")}</strong>
+                <p>{t("Select a different source or target to compare.")}</p>
               </div>
             ) : (
               <>
@@ -112,24 +102,34 @@ export default async function ChangelogPage({
                   <Info aria-hidden="true" />
                   <p>
                     {removed.length > 0
-                      ? "This is a downgrade. Features marked removed are unavailable in the target version. Update code using those APIs before switching."
+                      ? t(
+                          "This is a downgrade. Features marked removed are unavailable in the target version. Update code using those APIs before switching.",
+                        )
                       : added.length > 0
-                        ? "The core XPSystem API remains available. The progression features introduced in v1.1.0 are optional."
-                        : "Both versions expose the same public API."}
+                        ? t(
+                            "The core XPSystem API remains available. The progression features introduced in v1.1.0 are optional.",
+                          )
+                        : t("Both versions expose the same public API.")}
                   </p>
                 </aside>
                 <p className="comparison-metadata">
                   {to === "1.1.1" || from === "1.1.1" ? (
                     <>
                       {to === "1.1.1"
-                        ? "Upgrading to v1.1.1 requires Node.js 22.12.0 or later."
-                        : "The target version predates the dependency and publishing updates in v1.1.1."}{" "}
+                        ? t(
+                            "Upgrading to v1.1.1 requires Node.js 22.12.0 or later.",
+                          )
+                        : t(
+                            "The target version predates the dependency and publishing updates in v1.1.1.",
+                          )}{" "}
                       <a href="#v1-1-1" className="text-link">
-                        Read the v1.1.1 notes.
+                        {t("Read the v1.1.1 notes.")}
                       </a>
                     </>
                   ) : (
-                    "Package metadata also differs. The v1.1.0 description and keywords cover the broader toolkit."
+                    t(
+                      "Package metadata also differs. The v1.1.0 description and keywords cover the broader toolkit.",
+                    )
                   )}
                 </p>
                 <div className="change-list">
@@ -140,19 +140,20 @@ export default async function ChangelogPage({
                       kind: "Removed",
                     })),
                   ].map((feature) => (
-                    <div key={feature.name}>
+                    <div key={t(feature.name)}>
                       <span
                         className={`change-kind ${feature.kind.toLowerCase()}`}
                       >
-                        {feature.kind}
+                        {t(feature.kind)}
                       </span>
                       <div>
-                        <h3>{feature.name}</h3>
-                        <p>{feature.description}</p>
+                        <h3>{t(feature.name)}</h3>
+                        <p>{t(feature.description)}</p>
                         <Link
-                          href={`/docs?version=${referenceVersion(feature.kind === "Added" ? to : from)}#${feature.topic}`}
+                          href={`/docs?version=${feature.kind === "Added" ? to : from}#${feature.topic}`}
                         >
-                          Read the reference <ArrowUpRight aria-hidden="true" />
+                          {t("Read the reference")}{" "}
+                          <ArrowUpRight aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -160,28 +161,34 @@ export default async function ChangelogPage({
                 </div>
               </>
             )}
-            <h3 className="availability-title">Feature availability</h3>
+            <h3 className="availability-title">{t("Feature availability")}</h3>
             <div
               className="docs-table-scroll"
               tabIndex={0}
               role="region"
-              aria-label="Version feature comparison"
+              aria-label={t("Version feature comparison")}
             >
               <table>
                 <caption className="sr-only">
-                  Features available in source and target versions
+                  {t("Features available in source and target versions")}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Feature</th>
-                    <th scope="col">From · v{from}</th>
-                    <th scope="col">To · v{to}</th>
+                    <th scope="col">{t("Feature")}</th>
+                    <th scope="col">
+                      {t("From · v")}
+                      {from}
+                    </th>
+                    <th scope="col">
+                      {t("To · v")}
+                      {to}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {features.map((feature) => (
-                    <tr key={feature.name}>
-                      <th scope="row">{feature.name}</th>
+                    <tr key={t(feature.name)}>
+                      <th scope="row">{t(feature.name)}</th>
                       {[from, to].map((version, index) => (
                         <td key={index}>
                           <span
@@ -194,12 +201,12 @@ export default async function ChangelogPage({
                             {hasFeature(version, feature.since) ? (
                               <>
                                 <Check aria-hidden="true" />
-                                Included
+                                {t("Included")}
                               </>
                             ) : (
                               <>
                                 <Minus aria-hidden="true" />
-                                Unavailable
+                                {t("Unavailable")}
                               </>
                             )}
                           </span>
@@ -212,11 +219,12 @@ export default async function ChangelogPage({
             </div>
           </section>
           <section id="release-history" className="doc-section">
-            <p className="eyebrow">RELEASE HISTORY</p>
-            <h2>What changed.</h2>
+            <p className="eyebrow">{t("RELEASE HISTORY")}</p>
+            <h2>{t("What changed.")}</h2>
             <p>
-              Only versions documented in this repository are listed. Website
-              design changes are separate from package releases.
+              {t(
+                "Only versions documented in this repository are listed. Website design changes are separate from package releases.",
+              )}
             </p>
             <div className="release-timeline">
               {history.map((release) => (
@@ -228,59 +236,38 @@ export default async function ChangelogPage({
                   <div className="release-heading">
                     <h3>v{release.version}</h3>
                     {"latestLabel" in release && (
-                      <span className="version" lang={release.lang}>
+                      <span className="version" lang={lang}>
                         {release.latestLabel}
                       </span>
                     )}
-                    <span lang={release.lang}>{release.date}</span>
+                    <span lang={lang}>{t(release.date)}</span>
                   </div>
-                  {release.version === "1.1.1" && (
-                    <nav
-                      className="release-links mb-4"
-                      aria-label="v1.1.1 release notes language"
-                    >
-                      {patchNotes.map(({ lang, name }) => (
-                        <Link
-                          key={lang}
-                          lang={lang}
-                          hrefLang={lang}
-                          aria-current={
-                            lang === release.lang ? "true" : undefined
-                          }
-                          className="aria-[current=true]:font-bold aria-[current=true]:underline underline-offset-4"
-                          href={`/docs/changelog?from=${from}&to=${to}&lang=${lang}#v1-1-1`}
-                        >
-                          {name}
-                        </Link>
-                      ))}
-                    </nav>
-                  )}
-                  <h4 lang={release.lang}>{release.title}</h4>
-                  <p lang={release.lang}>{release.description}</p>
+                  <h4 lang={lang}>{t(release.title)}</h4>
+                  <p lang={lang}>{t(release.description)}</p>
                   <ul>
                     {features
                       .filter((feature) => feature.since === release.version)
                       .map((feature) => (
-                        <li key={feature.name}>
-                          <span className="change-kind added">Added</span>
-                          <strong>{feature.name}</strong> —{" "}
-                          {feature.description}
+                        <li key={t(feature.name)}>
+                          <span className="change-kind added">
+                            {t("Added")}
+                          </span>
+                          <strong>{t(feature.name)}</strong> —{" "}
+                          {t(feature.description)}
                         </li>
                       ))}
                     {release.changes.map(([label, change]) => (
-                      <li key={change} lang={release.lang}>
-                        <span className="change-kind changed">{label}</span>
-                        {change}
+                      <li key={t(change)} lang={lang}>
+                        <span className="change-kind changed">{t(label)}</span>
+                        {t(change)}
                       </li>
                     ))}
                   </ul>
-                  <div className="release-links" lang={release.lang}>
-                    <Link
-                      href={`/docs?version=${referenceVersion(release.version)}`}
-                    >
+                  <div className="release-links" lang={lang}>
+                    <Link href={`/docs?version=${release.version}`}>
                       {"docsLabel" in release
                         ? release.docsLabel
-                        : `Read v${release.version} docs`}{" "}
+                        : t("Read v{n} docs", release.version)}{" "}
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
                     {release.version === "1.1.1" && (
@@ -291,7 +278,7 @@ export default async function ChangelogPage({
                     <a href={release.source}>
                       {"sourceLabel" in release
                         ? release.sourceLabel
-                        : "View source"}{" "}
+                        : t("View source")}{" "}
                       <ArrowUpRight aria-hidden="true" />
                     </a>
                   </div>
@@ -302,6 +289,6 @@ export default async function ChangelogPage({
         </article>
       </main>
       <SiteFooter />
-    </>
+    </LanguageProvider>
   );
 }

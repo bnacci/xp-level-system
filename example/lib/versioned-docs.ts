@@ -3,7 +3,25 @@ import type { DocsVersion } from "./releases";
 
 // Core calculations are shared; 1.1-only APIs are explicitly removed below.
 export function getDocs(version: DocsVersion): DocSection[] {
-  if (version === "1.1.0") return docs;
+  if (version !== "1.0.0") {
+    return docs.map((section) =>
+      section.id === "installation"
+        ? {
+            ...section,
+            examples: [
+              {
+                name: "terminal",
+                code: `npm install xp-level-system@${version}`,
+              },
+            ],
+            note:
+              version === "1.1.1"
+                ? "Node.js 22.12.0 or later is required. The public API is unchanged from v1.1.0."
+                : section.note,
+          }
+        : section,
+    );
+  }
   const quickStart = docs.find((section) => section.id === "quick-start")!;
   const config = docs.find((section) => section.id === "configuration")!;
   const api = docs.find((section) => section.id === "xp-system")!;

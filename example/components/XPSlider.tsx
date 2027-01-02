@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./Language";
 
 import * as Slider from "@radix-ui/react-slider";
 import { GripVertical, Minus, Plus } from "lucide-react";
@@ -10,16 +11,17 @@ export function XPSlider({
   value: number;
   onValueChange: (value: number) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="xp-slider-field">
       <div className="range-label">
-        <span id="base-xp-label">Base XP</span>
+        <span id="base-xp-label">{t("Base XP")}</span>
         <output id="base-xp-value">{value} XP</output>
       </div>
       <div className="xp-slider-controls">
         <button
           className="slider-step"
-          aria-label="Decrease base XP by 50"
+          aria-label={t("Decrease base XP by 50")}
           disabled={value <= 50}
           onClick={() => onValueChange(Math.max(50, value - 50))}
         >
@@ -46,7 +48,7 @@ export function XPSlider({
         </Slider.Root>
         <button
           className="slider-step"
-          aria-label="Increase base XP by 50"
+          aria-label={t("Increase base XP by 50")}
           disabled={value >= 300}
           onClick={() => onValueChange(Math.min(300, value + 50))}
         >
