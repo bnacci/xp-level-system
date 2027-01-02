@@ -61,9 +61,9 @@
     "clean": "node -e \"require(\\\"fs\\\").rmSync(\\\"dist\\\", {recursive:true,force:true})\""
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^5.9.3",
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=16.0.0"
