@@ -16,9 +16,10 @@ import { getDocs } from "@/lib/versioned-docs";
 import {
   features,
   hasFeature,
-  latestVersion,
-  releases,
-  resolveVersion,
+  patchNotes,
+  getReleases,
+  referenceVersion,
+  releaseVersions,
 } from "@/lib/releases";
 
 export const metadata: Metadata = {
@@ -27,13 +28,15 @@ export const metadata: Metadata = {
     "Compare the documented xp-level-system versions, inspect feature availability, and read the release history.",
 };
 
-export default function ChangelogPage({
+export default async function ChangelogPage({
   searchParams,
 }: {
-  searchParams: { from?: string; to?: string };
+  searchParams: Promise<{ from?: string; to?: string; lang?: string }>;
 }) {
-  const from = resolveVersion(searchParams.from ?? "1.0.0");
-  const to = resolveVersion(searchParams.to);
+  const params = await searchParams;
+  const from = releaseVersions.find((v) => v === params.from) ?? "1.0.0";
+  const to = releaseVersions.find((v) => v === params.to) ?? releaseVersions[0];
+  const history = getReleases(params.lang);
   const added = features.filter(
     (feature) =>
       !hasFeature(from, feature.since) && hasFeature(to, feature.since),
@@ -46,7 +49,7 @@ export default function ChangelogPage({
     (feature) =>
       hasFeature(from, feature.since) && hasFeature(to, feature.since),
   );
-  const topics = getDocs(to).map(({ id, title, group }) => ({
+  const topics = getDocs(referenceVersion(to)).map(({ id, title, group }) => ({
     id,
     title,
     group,
@@ -58,7 +61,7 @@ export default function ChangelogPage({
       </a>
       <SiteHeader docs />
       <main className="wrap docs-shell">
-        <DocsSidebar topics={topics} version={to} changes />
+        <DocsSidebar topics={topics} version={referenceVersion(to)} changes />
         <article id="changes-content" className="docs-article">
           <div className="docs-intro">
             <span className="docs-breadcrumb">
@@ -82,7 +85,7 @@ export default function ChangelogPage({
               <GitCompareArrows aria-hidden="true" /> VERSION COMPARISON
             </p>
             <h2>From one version to the next.</h2>
-            <CompareVersions from={from} to={to} />
+            <CompareVersions from={from} to={to} lang={history[0].lang} />
             <div className="change-stats" aria-label="Comparison summary">
               <span>
                 <Plus aria-hidden="true" />
@@ -108,15 +111,26 @@ export default function ChangelogPage({
                 <aside className="docs-note">
                   <Info aria-hidden="true" />
                   <p>
-                    {removed.length
-                      ? "This is a downgrade. Features marked removed are unavailable in the target version; update code using those APIs before switching."
-                      : "The 1.1.0 changelog declares backward compatibility with 1.0.0. The core XPSystem API remains available; the new toolkit APIs are optional."}
+                    {removed.length > 0
+                      ? "This is a downgrade. Features marked removed are unavailable in the target version. Update code using those APIs before switching."
+                      : added.length > 0
+                        ? "The core XPSystem API remains available. The progression features introduced in v1.1.0 are optional."
+                        : "Both versions expose the same public API."}
                   </p>
                 </aside>
                 <p className="comparison-metadata">
-                  Package metadata also differs: v1.1.0 updates the description
-                  and keywords to cover the broader toolkit. See the release
-                  history below.
+                  {to === "1.1.1" || from === "1.1.1" ? (
+                    <>
+                      {to === "1.1.1"
+                        ? "Upgrading to v1.1.1 requires Node.js 22.12.0 or later."
+                        : "The target version predates the dependency and publishing updates in v1.1.1."}{" "}
+                      <a href="#v1-1-1" className="text-link">
+                        Read the v1.1.1 notes.
+                      </a>
+                    </>
+                  ) : (
+                    "Package metadata also differs. The v1.1.0 description and keywords cover the broader toolkit."
+                  )}
                 </p>
                 <div className="change-list">
                   {[
@@ -136,7 +150,7 @@ export default function ChangelogPage({
                         <h3>{feature.name}</h3>
                         <p>{feature.description}</p>
                         <Link
-                          href={`/docs?version=${feature.kind === "Added" ? to : from}#${feature.topic}`}
+                          href={`/docs?version=${referenceVersion(feature.kind === "Added" ? to : from)}#${feature.topic}`}
                         >
                           Read the reference <ArrowUpRight aria-hidden="true" />
                         </Link>
@@ -205,17 +219,44 @@ export default function ChangelogPage({
               design changes are separate from package releases.
             </p>
             <div className="release-timeline">
-              {releases.map((release) => (
-                <section key={release.version} className="release-entry">
+              {history.map((release) => (
+                <section
+                  key={release.version}
+                  id={`v${release.version.replaceAll(".", "-")}`}
+                  className="release-entry"
+                >
                   <div className="release-heading">
                     <h3>v{release.version}</h3>
-                    {release.version === latestVersion && (
-                      <span className="version">Latest documented</span>
+                    {"latestLabel" in release && (
+                      <span className="version" lang={release.lang}>
+                        {release.latestLabel}
+                      </span>
                     )}
-                    <span>{release.date}</span>
+                    <span lang={release.lang}>{release.date}</span>
                   </div>
-                  <h4>{release.title}</h4>
-                  <p>{release.description}</p>
+                  {release.version === "1.1.1" && (
+                    <nav
+                      className="release-links mb-4"
+                      aria-label="v1.1.1 release notes language"
+                    >
+                      {patchNotes.map(({ lang, name }) => (
+                        <Link
+                          key={lang}
+                          lang={lang}
+                          hrefLang={lang}
+                          aria-current={
+                            lang === release.lang ? "true" : undefined
+                          }
+                          className="aria-[current=true]:font-bold aria-[current=true]:underline underline-offset-4"
+                          href={`/docs/changelog?from=${from}&to=${to}&lang=${lang}#v1-1-1`}
+                        >
+                          {name}
+                        </Link>
+                      ))}
+                    </nav>
+                  )}
+                  <h4 lang={release.lang}>{release.title}</h4>
+                  <p lang={release.lang}>{release.description}</p>
                   <ul>
                     {features
                       .filter((feature) => feature.since === release.version)
@@ -226,20 +267,32 @@ export default function ChangelogPage({
                           {feature.description}
                         </li>
                       ))}
-                    {release.changed.map((change) => (
-                      <li key={change}>
-                        <span className="change-kind changed">Changed</span>
+                    {release.changes.map(([label, change]) => (
+                      <li key={change} lang={release.lang}>
+                        <span className="change-kind changed">{label}</span>
                         {change}
                       </li>
                     ))}
                   </ul>
-                  <div className="release-links">
-                    <Link href={`/docs?version=${release.version}`}>
-                      Read v{release.version} docs{" "}
+                  <div className="release-links" lang={release.lang}>
+                    <Link
+                      href={`/docs?version=${referenceVersion(release.version)}`}
+                    >
+                      {"docsLabel" in release
+                        ? release.docsLabel
+                        : `Read v${release.version} docs`}{" "}
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
+                    {release.version === "1.1.1" && (
+                      <a href="https://www.npmjs.com/package/xp-level-system/v/1.1.1">
+                        npm v1.1.1 <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    )}
                     <a href={release.source}>
-                      View source <ArrowUpRight aria-hidden="true" />
+                      {"sourceLabel" in release
+                        ? release.sourceLabel
+                        : "View source"}{" "}
+                      <ArrowUpRight aria-hidden="true" />
                     </a>
                   </div>
                 </section>

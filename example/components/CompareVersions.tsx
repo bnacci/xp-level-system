@@ -10,14 +10,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { versions, type DocsVersion } from "@/lib/releases";
+import { releaseVersions, type ReleaseVersion } from "@/lib/releases";
 
 export function CompareVersions({
   from,
   to,
+  lang,
 }: {
-  from: DocsVersion;
-  to: DocsVersion;
+  from: ReleaseVersion;
+  to: ReleaseVersion;
+  lang: string;
 }) {
   const [source, setSource] = useState(from);
   const [target, setTarget] = useState(to);
@@ -35,7 +37,9 @@ export function CompareVersions({
       onSubmit={(event) => {
         event.preventDefault();
         startTransition(() =>
-          router.push(`/docs/changelog?from=${source}&to=${target}#comparison`),
+          router.push(
+            `/docs/changelog?from=${source}&to=${target}&lang=${lang}#comparison`,
+          ),
         );
       }}
     >
@@ -44,13 +48,13 @@ export function CompareVersions({
         <Select
           value={source}
           disabled={pending}
-          onValueChange={(value) => setSource(value as DocsVersion)}
+          onValueChange={(value) => setSource(value as ReleaseVersion)}
         >
           <SelectTrigger id="compare-from">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" sideOffset={4}>
-            {versions.map((version) => (
+            {releaseVersions.map((version) => (
               <SelectItem key={version} value={version}>
                 v{version}
               </SelectItem>
@@ -75,13 +79,13 @@ export function CompareVersions({
         <Select
           value={target}
           disabled={pending}
-          onValueChange={(value) => setTarget(value as DocsVersion)}
+          onValueChange={(value) => setTarget(value as ReleaseVersion)}
         >
           <SelectTrigger id="compare-to">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" sideOffset={4}>
-            {versions.map((version) => (
+            {releaseVersions.map((version) => (
               <SelectItem key={version} value={version}>
                 v{version}
               </SelectItem>
