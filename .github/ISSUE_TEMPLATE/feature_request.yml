@@ -1,0 +1,52 @@
+name: Feature request
+description: Request a new capability in xp-level-system.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/xp-level-system/issues) and read the [Code of Conduct](https://github.com/bnacci/xp-level-system/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Use fictional players. Remove private IDs, saved player records and credentials. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/xp-level-system/blob/main/CONTRIBUTING.md#report-a-bug).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - XP curves or levels
+        - Player state or prestige
+        - Events
+        - Achievements
+        - Ranks or leaderboard
+        - TypeScript types
+        - CommonJS or ESM imports
+        - Playground
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What progression rule or player action do you want to support?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe a concrete example and how you would know the feature works.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What have you tried? Why is it insufficient?
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility and trade-offs
+      description: Consider existing saves, level thresholds, event order and TypeScript compatibility.
