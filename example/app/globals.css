@@ -2228,8 +2228,11 @@ html {
 }
 
 /* Shared floating navigation and the documentation reading surface. */
-body {
-  padding-top: 112px;
+/* Reserve space outside body padding, which Radix resets while a select is open. */
+body::before {
+  content: "";
+  display: block;
+  height: 112px;
 }
 .site-header {
   position: fixed;
@@ -2518,8 +2521,8 @@ body {
   }
 }
 @media (max-width: 760px) {
-  body {
-    padding-top: 132px;
+  body::before {
+    height: 132px;
   }
   .site-header {
     width: calc(100% - 24px);
@@ -3002,4 +3005,67 @@ body {
 }
 .shadcn-select-item[data-state="checked"] {
   font-weight: bold;
+}
+
+.site-header .language-trigger {
+  width: auto;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: white;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.language-trigger > svg:first-child {
+  width: 16px;
+  height: 16px;
+  color: var(--purple);
+}
+.site-header .language-trigger:hover,
+.site-header .language-trigger[data-state="open"] {
+  border-color: var(--purple);
+}
+.site-header .brand {
+  white-space: nowrap;
+}
+.site-header nav {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .site-header nav {
+    order: 1;
+  }
+  .site-header .language-trigger {
+    margin-left: auto;
+  }
+}
+@media (max-width: 380px) {
+  .site-header {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .site-header .brand {
+    gap: 6px;
+  }
+  .site-header .language-trigger {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
+
+:lang(ja) .hero-copy h1,
+:lang(ja) .docs-intro h1,
+:lang(ja) .section-heading h2 {
+  letter-spacing: -0.04em;
+}
+@media (max-width: 650px) {
+  .hero-copy h1 {
+    font-size: clamp(34px, 10.8vw, 54px);
+    letter-spacing: -0.055em;
+  }
+  .hero-copy .eyebrow {
+    letter-spacing: 1px;
+  }
 }

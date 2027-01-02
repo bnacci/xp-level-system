@@ -36,8 +36,8 @@ importers:
         specifier: ^3.7.3
         version: 3.7.3
       xp-level-system:
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.1.1
+        version: 1.1.1
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4.3.5
@@ -1164,9 +1164,9 @@ packages:
       '@types/react':
         optional: true
 
-  xp-level-system@1.1.0:
-    resolution: {integrity: sha512-MN7P4fDAJuEkZgNl/vjJQIrsDGEOXdczEh5EXbwkxUm4z6/6onqzkP4doYv/lj/MFnWxxa0+FIWhCJSv3VEyDQ==}
-    engines: {node: '>=16.0.0'}
+  xp-level-system@1.1.1:
+    resolution: {integrity: sha512-Ose5JKzutaPwYrKsDS3olLD3btj3x06KK1eibN4Vu+OiQFgHIXoJvovv1yQ63IZfRhi8btvZq5jDHg+cN+IfgQ==}
+    engines: {node: '>=22.12.0'}
 
 snapshots:
 
@@ -2063,4 +2063,4 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  xp-level-system@1.1.0: {}
+  xp-level-system@1.1.1: {}

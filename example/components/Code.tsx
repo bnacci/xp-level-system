@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./Language";
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
@@ -45,6 +46,7 @@ export function Code({
   code: string;
   name?: string;
 }) {
+  const { t } = useLanguage();
   const language =
     name === "terminal"
       ? "bash"
@@ -87,10 +89,10 @@ export function Code({
           ) : (
             <Copy aria-hidden="true" />
           )}
-          Copy code
+          {t("Copy code")}
         </button>
       </div>
-      <pre tabIndex={0} aria-label={`${name} code example`}>
+      <pre tabIndex={0} aria-label={`${name} · ${t("code example")}`}>
         <HighlightedCode
           code={code}
           language={language}
@@ -98,7 +100,7 @@ export function Code({
         />
       </pre>
       <span className="copy-status" role="status">
-        {feedback}
+        {t(feedback)}
       </span>
     </div>
   );

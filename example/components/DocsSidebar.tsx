@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SiteLink as Link, useLanguage } from "./Language";
 import {
   ArrowUpRight,
   BookOpen,
@@ -22,6 +22,7 @@ export function DocsSidebar({
   version: DocsVersion;
   changes?: boolean;
 }) {
+  const { t } = useLanguage();
   const [active, setActive] = useState(topics[0]?.id ?? "");
   useEffect(() => {
     if (changes) return;
@@ -62,7 +63,7 @@ export function DocsSidebar({
   return (
     <aside className="docs-sidebar">
       <p className="eyebrow">
-        <BookOpen aria-hidden="true" /> DOCUMENTATION
+        <BookOpen aria-hidden="true" /> {t("DOCUMENTATION")}
       </p>
       <VersionSelector version={version} />
       <Link
@@ -70,13 +71,13 @@ export function DocsSidebar({
         href={`/docs/changelog?from=1.0.0&to=${version}`}
         aria-current={changes ? "page" : undefined}
       >
-        <GitCompareArrows aria-hidden="true" /> Changelog & comparison
+        <GitCompareArrows aria-hidden="true" /> {t("Changelog & comparison")}
       </Link>
-      <nav aria-label="Documentation topics">
+      <nav aria-label={t("Documentation topics")}>
         {(["Getting started", "Core concepts", "Integrations"] as const).map(
           (group) => (
-            <div className="docs-nav-group" key={group}>
-              <p>{group}</p>
+            <div className="docs-nav-group" key={t(group)}>
+              <p>{t(group)}</p>
               {topics
                 .filter((topic) => topic.group === group)
                 .map((topic) =>
@@ -104,7 +105,7 @@ export function DocsSidebar({
         )}
       </nav>
       <Link className="docs-playground-link" href="/#playground">
-        <Sparkles aria-hidden="true" /> Try the playground{" "}
+        <Sparkles aria-hidden="true" /> {t("Try the playground")}{" "}
         <ArrowUpRight aria-hidden="true" />
       </Link>
     </aside>

@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./Language";
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -13,19 +14,20 @@ import {
 import { latestVersion, versions, type DocsVersion } from "@/lib/releases";
 
 export function VersionSelector({ version }: { version: DocsVersion }) {
+  const { lang, t } = useLanguage();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
     <div className="version-picker">
       <label htmlFor="docs-version">
-        <GitBranch aria-hidden="true" /> Documentation version
+        <GitBranch aria-hidden="true" /> {t("Documentation version")}
       </label>
       <Select
         value={version}
         disabled={pending}
         onValueChange={(next) => {
           startTransition(() =>
-            router.push(`/docs?version=${next}#installation`),
+            router.push(`/docs?version=${next}&lang=${lang}#installation`),
           );
         }}
       >
@@ -36,13 +38,15 @@ export function VersionSelector({ version }: { version: DocsVersion }) {
           {versions.map((item) => (
             <SelectItem key={item} value={item}>
               v{item}
-              {item === latestVersion ? " · Latest" : " · Previous"}
+              {item === latestVersion
+                ? " · " + t("Latest")
+                : " · " + t("Previous")}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <span id="docs-version-status" className="version-status" role="status">
-        {pending ? "Loading documentation…" : `Viewing v${version}`}
+        {pending ? t("Loading documentation…") : `${t("Viewing")} v${version}`}
       </span>
     </div>
   );

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUpRight, Info, Sparkles } from "lucide-react";
-import type { Metadata } from "next";
-import Link from "next/link";
+import { pageLanguage, pageMetadata } from "@/lib/i18n/server";
+import { LanguageProvider, SiteLink as Link } from "@/components/Language";
 import { Code } from "@/components/Code";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -8,59 +8,63 @@ import { getDocs } from "@/lib/versioned-docs";
 import { latestVersion, resolveVersion } from "@/lib/releases";
 import { DocsSidebar } from "@/components/DocsSidebar";
 
-export const metadata: Metadata = {
-  title: "Documentation — xp-level-system",
-  description:
-    "Install and integrate xp-level-system. API reference, progression curves, React examples, achievements, prestige, events, persistence, and leaderboards.",
-};
+export const generateMetadata = pageMetadata("docs");
 
-export default function DocsPage({
+export default async function DocsPage({
   searchParams,
 }: {
-  searchParams: { version?: string };
+  searchParams: Promise<{ version?: string; lang?: string }>;
 }) {
-  const version = resolveVersion(searchParams.version);
+  const params = await searchParams;
+  const { lang, t } = await pageLanguage(params.lang);
+  const version = resolveVersion(params.version);
   const docs = getDocs(version);
   return (
-    <>
+    <LanguageProvider lang={lang}>
       <a className="skip-link" href="#docs-content">
-        Skip to documentation
+        {t("Skip to documentation")}
       </a>
       <SiteHeader docs />
       <main className="wrap docs-shell">
         <DocsSidebar
-          topics={docs.map(({ id, title, group }) => ({ id, title, group }))}
+          topics={docs.map(({ id, title, group }) => ({
+            id,
+            title: t(title),
+            group,
+          }))}
           version={version}
         />
         <article id="docs-content" className="docs-article">
           <div className="docs-intro">
             <span className="docs-breadcrumb">
-              xp-level-system <span>/</span> Documentation{" "}
+              xp-level-system <span>/</span> {t("Documentation")}{" "}
               <span className="version">v{version}</span>
             </span>
             <h1>
-              Build the next
+              {t("Build the next")}
               <br />
-              <span>level of progress.</span>
+              <span>{t("level of progress.")}</span>
             </h1>
             <p>
-              From your first XP reward to a complete progression system. Learn
-              the concepts, copy the code, and make it yours.
+              {t(
+                "From your first XP reward to a complete progression system. Learn the concepts, copy the code, and make it yours.",
+              )}
             </p>
             <a className="text-link" href="#installation">
-              Start in a few lines <ArrowDown aria-hidden="true" />
+              {t("Start in a few lines")} <ArrowDown aria-hidden="true" />
             </a>
           </div>
           {version !== latestVersion && (
             <aside className="docs-note">
               <Info aria-hidden="true" />
               <p>
-                You are reading v{version}. Features added in v{latestVersion}{" "}
-                are excluded. <Link href="/docs">Read the latest docs</Link> or{" "}
+                {t("You are reading v")}
+                {version}. <Link href="/docs">{t("Read the latest docs")}</Link>{" "}
+                {t("or")}{" "}
                 <Link
                   href={`/docs/changelog?from=${version}&to=${latestVersion}`}
                 >
-                  compare the changes
+                  {t("compare the changes")}
                 </Link>
                 .
               </p>
@@ -68,32 +72,32 @@ export default function DocsPage({
           )}
           {docs.map((section) => (
             <section className="doc-section" id={section.id} key={section.id}>
-              <p className="eyebrow">{section.group}</p>
+              <p className="eyebrow">{t(section.group)}</p>
               <h2>
                 <a href={`#${section.id}`}>
-                  {section.title}
+                  {t(section.title)}
                   <span aria-hidden="true">#</span>
                 </a>
               </h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+                <p key={t(paragraph)}>{t(paragraph)}</p>
               ))}
               {section.table && (
                 <div
                   className="docs-table-scroll"
                   tabIndex={0}
                   role="region"
-                  aria-label={`${section.title} reference table`}
+                  aria-label={`${t(section.title)} · ${t("reference table")}`}
                 >
                   <table>
                     <caption className="sr-only">
-                      {section.title} reference
+                      {t(section.title)} {t("reference")}
                     </caption>
                     <thead>
                       <tr>
                         {section.table.headers.map((header) => (
-                          <th key={header} scope="col">
-                            {header}
+                          <th key={t(header)} scope="col">
+                            {t(header)}
                           </th>
                         ))}
                       </tr>
@@ -107,7 +111,9 @@ export default function DocsPage({
                                 <code>{cell}</code>
                               </th>
                             ) : (
-                              <td key={i}>{cell}</td>
+                              <td key={i}>
+                                {i === row.length - 1 ? t(cell) : cell}
+                              </td>
                             ),
                           )}
                         </tr>
@@ -126,7 +132,7 @@ export default function DocsPage({
               {section.note && (
                 <aside className="docs-note">
                   <Info aria-hidden="true" />
-                  <p>{section.note}</p>
+                  <p>{t(section.note)}</p>
                 </aside>
               )}
             </section>
@@ -134,19 +140,20 @@ export default function DocsPage({
           <div className="docs-next">
             <Sparkles aria-hidden="true" />
             <div>
-              <h2>Now make it move.</h2>
+              <h2>{t("Now make it move.")}</h2>
               <p>
-                Test rewards, ranks, prestige, and snapshots in the live
-                playground.
+                {t(
+                  "Test rewards, ranks, prestige, and snapshots in the live playground.",
+                )}
               </p>
             </div>
             <Link className="button primary" href="/#playground">
-              Open playground <ArrowUpRight aria-hidden="true" />
+              {t("Open playground")} <ArrowUpRight aria-hidden="true" />
             </Link>
           </div>
         </article>
       </main>
       <SiteFooter />
-    </>
+    </LanguageProvider>
   );
 }

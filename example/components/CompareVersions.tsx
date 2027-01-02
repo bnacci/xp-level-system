@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./Language";
 
 import { ArrowLeftRight, GitCompareArrows } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -10,17 +11,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { releaseVersions, type ReleaseVersion } from "@/lib/releases";
+import { versions, type DocsVersion } from "@/lib/releases";
 
 export function CompareVersions({
   from,
   to,
-  lang,
 }: {
-  from: ReleaseVersion;
-  to: ReleaseVersion;
-  lang: string;
+  from: DocsVersion;
+  to: DocsVersion;
 }) {
+  const { lang, t } = useLanguage();
   const [source, setSource] = useState(from);
   const [target, setTarget] = useState(to);
   const [pending, startTransition] = useTransition();
@@ -44,17 +44,17 @@ export function CompareVersions({
       }}
     >
       <div>
-        <label htmlFor="compare-from">From</label>
+        <label htmlFor="compare-from">{t("From")}</label>
         <Select
           value={source}
           disabled={pending}
-          onValueChange={(value) => setSource(value as ReleaseVersion)}
+          onValueChange={(value) => setSource(value as DocsVersion)}
         >
           <SelectTrigger id="compare-from">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" sideOffset={4}>
-            {releaseVersions.map((version) => (
+            {versions.map((version) => (
               <SelectItem key={version} value={version}>
                 v{version}
               </SelectItem>
@@ -66,7 +66,7 @@ export function CompareVersions({
         className="swap-versions"
         disabled={pending}
         type="button"
-        aria-label="Swap source and target versions"
+        aria-label={t("Swap source and target versions")}
         onClick={() => {
           setSource(target);
           setTarget(source);
@@ -75,17 +75,17 @@ export function CompareVersions({
         <ArrowLeftRight aria-hidden="true" />
       </button>
       <div>
-        <label htmlFor="compare-to">To</label>
+        <label htmlFor="compare-to">{t("To")}</label>
         <Select
           value={target}
           disabled={pending}
-          onValueChange={(value) => setTarget(value as ReleaseVersion)}
+          onValueChange={(value) => setTarget(value as DocsVersion)}
         >
           <SelectTrigger id="compare-to">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start" sideOffset={4}>
-            {releaseVersions.map((version) => (
+            {versions.map((version) => (
               <SelectItem key={version} value={version}>
                 v{version}
               </SelectItem>
@@ -95,10 +95,12 @@ export function CompareVersions({
       </div>
       <button className="button primary" type="submit" disabled={pending}>
         <GitCompareArrows aria-hidden="true" />
-        Compare versions
+        {t("Compare versions")}
       </button>
       <span className="compare-status" role="status">
-        {pending ? "Loading comparison…" : `Showing v${from} → v${to}`}
+        {pending
+          ? t("Loading comparison…")
+          : `${t("Showing")} v${from} → v${to}`}
       </span>
     </form>
   );

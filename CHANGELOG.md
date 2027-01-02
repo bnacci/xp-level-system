@@ -1,5 +1,7 @@
 # Changelog
 
+English · Português (Brasil) · Español · 日本語
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
@@ -92,6 +94,71 @@ Fully backward-compatible — no breaking changes from 1.0.0.
 ### Changed
 - `package.json` description/keywords updated to reflect the broader feature set.
 
+<details>
+<summary>Português (Brasil)</summary>
+
+Compatível com a v1.0.0, sem alterações incompatíveis na API.
+
+#### Adições
+
+- **Eventos** — `XPSystem` estende `TypedEmitter` sem dependências. Use `on()` para acompanhar `xpGained`, `xpLost`, `levelUp`, `levelDown` e `maxLevelReached`. Também estão disponíveis `once()`, `off()` e `removeAllListeners()`.
+- **Patentes** — configure `ranks: RankDefinition[]` e use `sys.getRank(level)` para consultar a patente atual, a próxima e o progresso entre elas.
+- **Multiplicadores e motivos** — `addXP` e `removeXP` aceitam um terceiro argumento `{ multiplier, reason }` para bônus e identificação da origem do XP.
+- **`AchievementTracker`** — gerencie conquistas com `evaluate()`, `getUnlocked()`, `getLocked()` (incluindo conquistas ocultas) e `getCompletionPercent()`. Salve e restaure com `toJSON()` e `fromJSON()`. Inclui `levelAchievement()`, `xpAchievement()` e `prestigeAchievement()`.
+- **`Player`** — integra `XPSystem` e `AchievementTracker`, armazena `totalXP`, expõe `level`, `rank` e `progress` e desbloqueia conquistas automaticamente. O prestígio opcional usa `canPrestige()`, `prestige()` e o bônus permanente `bonusPerPrestige`. Use `toJSON()` e `Player.fromJSON()` para persistir o estado.
+- **`buildLeaderboard()`** — classifica entradas `{ id, totalXP }` por XP, calcula o nível e mantém a mesma posição para empates.
+- Mais 65 testes unitários, totalizando 138.
+
+#### Mudanças
+
+- Atualizamos a descrição e as palavras-chave em `package.json` para incluir os novos recursos.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+Compatible con la v1.0.0 sin cambios incompatibles en la API.
+
+#### Novedades
+
+- **Eventos** — `XPSystem` extiende `TypedEmitter` sin dependencias. Usa `on()` para escuchar `xpGained`, `xpLost`, `levelUp`, `levelDown` y `maxLevelReached`. También incluye `once()`, `off()` y `removeAllListeners()`.
+- **Rangos** — configura `ranks: RankDefinition[]` y usa `sys.getRank(level)` para consultar el rango actual, el siguiente y el progreso entre ambos.
+- **Multiplicadores y motivos** — `addXP` y `removeXP` aceptan un tercer argumento `{ multiplier, reason }` para aplicar bonificaciones e indicar el origen del XP.
+- **`AchievementTracker`** — gestiona logros con `evaluate()`, `getUnlocked()`, `getLocked()` (incluidos los logros ocultos) y `getCompletionPercent()`. Guarda y restaura con `toJSON()` y `fromJSON()`. Incluye `levelAchievement()`, `xpAchievement()` y `prestigeAchievement()`.
+- **`Player`** — combina `XPSystem` y `AchievementTracker`, conserva `totalXP`, expone `level`, `rank` y `progress` y desbloquea logros automáticamente. El prestigio opcional usa `canPrestige()`, `prestige()` y el bono permanente `bonusPerPrestige`. Guarda y restaura con `toJSON()` y `Player.fromJSON()`.
+- **`buildLeaderboard()`** — ordena entradas `{ id, totalXP }` por XP, calcula el nivel y asigna la misma posición en caso de empate.
+- 65 pruebas unitarias nuevas, 138 en total.
+
+#### Cambios
+
+- Actualizamos la descripción y las palabras clave de `package.json` para reflejar las funciones nuevas.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+v1.0.0 との後方互換性を維持しています。
+
+#### 追加
+
+- **イベント** — `XPSystem` が外部依存のない `TypedEmitter` を継承します。`on()` で `xpGained`、`xpLost`、`levelUp`、`levelDown`、`maxLevelReached` を購読できます。`once()`、`off()`、`removeAllListeners()` にも対応します。
+- **ランク** — `ranks: RankDefinition[]` を設定し、`sys.getRank(level)` で現在のランク、次のランクとそこまでの進捗を取得できます。
+- **XP 倍率と理由** — `addXP` と `removeXP` の第3引数に `{ multiplier, reason }` を渡し、ボーナスや XP の獲得理由を指定できます。
+- **`AchievementTracker`** — `evaluate()`、`getUnlocked()`、隠し実績に対応する `getLocked()`、`getCompletionPercent()` で実績を管理します。`toJSON()` と `fromJSON()` で保存・復元でき、`levelAchievement()`、`xpAchievement()`、`prestigeAchievement()` も利用できます。
+- **`Player`** — `XPSystem` と `AchievementTracker` を統合し、`totalXP` の保持、`level`、`rank`、`progress` の取得、実績の自動解除に対応します。任意のプレステージ機能では `canPrestige()`、`prestige()` と永続ボーナス `bonusPerPrestige` が使えます。`toJSON()` と `Player.fromJSON()` で状態を保存・復元できます。
+- **`buildLeaderboard()`** — `{ id, totalXP }` を XP 順に並べ、レベルを計算します。同点の場合は同順位です。
+- 単体テストを65件追加し、合計138件になりました。
+
+#### 変更
+
+- 新機能に合わせて `package.json` の説明とキーワードを更新しました。
+
+</details>
+
+## [1.0.0] - 2026-06-04
+
 ### Added
 - `XPSystem` class with configurable leveling curves
 - Supported curves: `linear`, `quadratic`, `exponential`, `custom`
@@ -108,3 +175,48 @@ Fully backward-compatible — no breaking changes from 1.0.0.
 - Full TypeScript types exported: `LevelInfo`, `XPChangeResult`, `XPSystemConfig`, `LevelCurve`
 - 73 unit tests with Vitest
 - CJS + ESM dual build
+
+<details>
+<summary>Português (Brasil)</summary>
+
+#### Versão inicial
+
+- `XPSystem` com curvas `linear`, `quadratic`, `exponential` e `custom`.
+- `getLevelInfo(totalXP)` retorna a progressão completa. `xpForLevel(level)` e `levelFromXP(totalXP)` convertem entre nível e XP acumulado.
+- `addXP(total, amount)` e `removeXP(total, amount)` retornam a variação de XP e detectam mudanças de nível. `levelUp(total)` promove diretamente.
+- `xpRequiredForLevel(level)` calcula o intervalo de XP de um nível. `format(info)` gera texto legível.
+- Suporte ao limite `maxLevel` e ao nível inicial `minLevel`.
+- Tipos TypeScript exportados — `LevelInfo`, `XPChangeResult`, `XPSystemConfig` e `LevelCurve`.
+- 73 testes unitários com Vitest e distribuição em CJS e ESM.
+
+</details>
+
+<details>
+<summary>Español</summary>
+
+#### Versión inicial
+
+- `XPSystem` con curvas `linear`, `quadratic`, `exponential` y `custom`.
+- `getLevelInfo(totalXP)` devuelve el progreso completo. `xpForLevel(level)` y `levelFromXP(totalXP)` convierten entre nivel y XP acumulado.
+- `addXP(total, amount)` y `removeXP(total, amount)` devuelven la variación de XP y detectan cambios de nivel. `levelUp(total)` sube un nivel directamente.
+- `xpRequiredForLevel(level)` calcula el intervalo de XP de un nivel. `format(info)` genera texto legible.
+- Compatibilidad con el límite `maxLevel` y el nivel inicial `minLevel`.
+- Tipos de TypeScript exportados — `LevelInfo`, `XPChangeResult`, `XPSystemConfig` y `LevelCurve`.
+- 73 pruebas unitarias con Vitest y distribución en CJS y ESM.
+
+</details>
+
+<details>
+<summary>日本語</summary>
+
+#### 初版
+
+- `XPSystem` で `linear`、`quadratic`、`exponential`、`custom` の成長曲線を設定できます。
+- `getLevelInfo(totalXP)` で進捗全体を取得し、`xpForLevel(level)` と `levelFromXP(totalXP)` でレベルと累積 XP を相互変換できます。
+- `addXP(total, amount)` と `removeXP(total, amount)` は XP の変化量を返し、レベルの上下を検出します。`levelUp(total)` で直接レベルアップできます。
+- `xpRequiredForLevel(level)` は1レベル分の XP を計算し、`format(info)` は読みやすい文字列を返します。
+- 上限 `maxLevel` と開始レベル `minLevel` に対応します。
+- TypeScript 型 `LevelInfo`、`XPChangeResult`、`XPSystemConfig`、`LevelCurve` をエクスポートします。
+- Vitest による単体テスト73件。CJS と ESM の両形式で配布します。
+
+</details>
